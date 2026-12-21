@@ -1,0 +1,11 @@
+# Keep private settings, transient state and generated files local.
+.env*
+!.env.example
+*.pem
+*.key
+.venv/
+__pycache__/
+*.pyc
+.*_cache/
+runs/
+.ipynb_checkpoints/
