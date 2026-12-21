@@ -1,0 +1,90 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gold Desk · How a decision works</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0a1017;color:#f1f5fa;font:16px/1.5 system-ui;--gold:#ffcf73;--mint:#70e4c1;--edge:#293746}
+main{width:min(1100px,94%);margin:auto;padding:24px 0}header,nav,footer,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,footer,.row{justify-content:space-between}header{border-bottom:1px solid var(--edge);padding-bottom:18px}strong{font-size:21px;letter-spacing:-.7px}em,small,#counter{font:600 12px monospace;letter-spacing:1px;color:var(--gold)}small,footer{color:#adbdcf}h1{font-size:clamp(25px,4vw,42px);letter-spacing:-.05em;margin:22px 0 14px}button,select{font:inherit;font-size:14px;color:inherit;background:#15202c;border:1px solid #36475b;border-radius:9px;padding:10px 14px;cursor:pointer}button:hover,select:hover,button:focus-visible{border-color:var(--gold)}:disabled{opacity:.44;cursor:default}
+section,details{background:#101a25;border:1px solid var(--edge);border-radius:16px;overflow:hidden;margin:14px 0}
+#map{display:grid;grid-template-columns:1fr 1fr 1.3fr 1fr;gap:4%;padding:24px;align-items:center;background:radial-gradient(#293746 1px,transparent 1px) 0 0/19px 19px}
+#map>div{position:relative;display:grid;gap:6px}
+#map>div+div:before{content:"→";color:#90a9c2;font:24px monospace;position:absolute;top:50%;left:-23px;transform:translate(-50%,-50%)}
+#map button{text-align:left;padding:10px;font-weight:600;position:relative}
+#map span{float:right;color:#b7c7da;font:12px/21px monospace}
+#map .done{border-color:#367467;color:var(--mint)}
+#map .active{color:var(--gold);border-color:currentColor;background:#322a1d;box-shadow:0 0 24px #ffcc5520}
+.active:after{content:"";position:absolute;left:0;bottom:0;background:currentColor;height:2px;width:100%;transform-origin:left;animation:scan 1.3s infinite}
+@keyframes scan{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+article{display:grid;grid-template-columns:1.5fr 1fr;gap:20px;padding:24px;border-top:1px solid var(--edge);min-height:215px}
+h2{margin:5px 0;font-size:26px;letter-spacing:-.7px}p{color:#c2cfdd;margin:6px 0}
+aside{border-left:1px solid var(--edge);padding-left:22px;align-self:center}b{color:var(--mint);display:block;font-size:25px}svg{display:block;width:100%;height:68px}
+nav,summary,details>div{padding:16px 24px}nav{border-top:1px solid var(--edge)}#play{background:var(--gold);color:#151515;font-weight:700;min-width:96px}input{flex:1;min-width:65px;accent-color:var(--gold)}summary{cursor:pointer}a{color:var(--mint);overflow-wrap:anywhere}pre{overflow:auto;background:#090f16;padding:16px;font-size:13px;max-height:310px;color:#c0d8ef}footer{font-size:13px}.paused .active:after{animation:none}
+@media(max-width:850px){#map{grid-template-columns:1fr 1fr;gap:10px;padding:12px}#map>div:nth-child(n+3){grid-column:1/-1}#map>div:nth-child(3){grid-template-columns:1fr 1fr}#map>div+div:before{display:none}#map button{font-size:13px;padding:7px}article{grid-template-columns:1fr;gap:6px;padding:14px}aside{border:0;padding:0}nav{padding:10px;gap:5px}nav button,select{padding:9px}h2{font-size:21px}h1{margin:12px 0}main{padding:10px 0}header{padding-bottom:8px}#map span{float:none;display:block}#map>div:last-child span{float:right}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<main>
+<header><strong><em>◢ ◢</em>　Gold Desk</strong><small>XAUUSD　 /　 SYNTHETIC REPLAY</small></header>
+<div class="row"><h1>How Gold Desk decides</h1>
+<select id="scenario" aria-label="Scenario"><option>Normal market</option><option>Wide spread</option><option>Stale prices</option></select></div>
+<p>Follow one gold price through five analysts to a paper proposal. Select any step to explore it.</p>
+<section>
+<div id="map"><div></div><div></div><div></div><div></div></div>
+<nav><button id="prev" aria-label="Previous step">←</button><button id="play">Pause</button><button id="next" aria-label="Next step">→</button><input id="seek" aria-label="Step" type="range" min="0" max="7" value="0"><select id="speed" aria-label="Speed"><option value="12000">½×</option><option value="6000" selected>1×</option><option value="3000">2×</option></select></nav>
+<article aria-live="polite"><div><em id="counter"></em><h2 id="headline"></h2><p id="copy"></p></div><aside><small id="unit"></small><b id="metric"></b><div id="extra"></div></aside></article>
+</section>
+<details><summary>Under the hood　 /　 Python source, output &amp; audit trail</summary><div><a id="link" target="_blank" rel="noopener"></a><pre id="code"></pre><small>RECORDED OUTPUT</small><pre id="output"></pre><small>RUN AUDIT · FULL SEQUENCE</small><pre id="log"></pre></div></details>
+<footer>Recorded Python runs · Playback time is illustrative · No orders placed<a href="https://github.com/SatenderKumar3024/gold-desk-multi-agent">View repository ↗</a></footer>
+</main>
+<script>
+const [runs,src]=/*DATA*/;
+const $=id=>document.getElementById(id), labels=['Market feeds','Data check','News','Red team','Quant','Probability','Price action','Manager'];
+let i=0,timer,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+const nodes=labels.map((name,j)=>{
+ const el=document.createElement('button');
+ $('map').children[[0,1,2,2,2,2,2,3][j]].append(el);
+ el.onclick=()=>jump(j);return el
+});
+const pct=x=>(100*x).toFixed(1)+'%', usd=x=>'$'+x.toFixed(2);
+function draw(){
+ clearTimeout(timer);
+ const r=runs[$('scenario').selectedIndex], a=r.reports,m=r.memo,v=r.closes,last=r.error?1:7;
+ const states=['MCP',r.error?'STOP':'PASS',a?.news.bias,r.spread>1?'VETO':'CLEAR',a?.quant.bias,a?.probability.bias,a?.price.bias,m?.side];
+ nodes.forEach((el,j)=>{
+ el.disabled=j>last;el.className=j===i?'active':j<i?'done':'';
+ el.setAttribute('aria-current',j===i?'step':'false');
+ el.innerHTML=(j+1)+'　'+labels[j]+' <span>'+(j<=i?states[j]:'·')+'</span>';
+ });
+ const steps=[
+ ['Read the gold market','The desk requests simulated prices, news, scheduled events, economic indicators and fund flows. Prices arrive first.','21 HOURLY CLOSES · USD/OZ',usd(v.at(-1)),'',{time:r.time,spread:r.spread,closes:v}],
+ r.error?['Stop before analysis','The price feed is one second older than the five-minute limit. The desk stops here. No analyst receives this data.','FEED AGE','301 seconds','Limit 300 seconds',r.error]:
+ ['Check the timestamps','Each feed must be fresh. The desk also checks that the price and economic records line up hour by hour before sharing one snapshot.','QUALITY CHECK','5 feeds passed','Latest record matches the replay clock.',r.log.filter(x=>x.startsWith('quality'))]
+ ];
+ if(a)steps.push(
+ ['Read the headlines','Two simulated headlines have positive scores. The news analyst averages them and checks for major events within 30 minutes.','AVERAGE TONE','+'+a.news.sentiment.toFixed(2),'Event risk · '+a.news.risk,a.news],
+ ['Look for reasons to stop','The red team can block a proposal. It checks major events and the gap between buying and selling prices. The manager reviews this result after all five reports arrive.','SPREAD PER OUNCE',usd(r.spread),r.spread>1?'Above the $1 limit. Veto flagged.':'Within the $1 limit. No veto.',a.red],
+ ['Measure the trend','The quant analyst compares consecutive gold prices. A positive average hourly change gives a BUY vote. The dollar comparison is reported separately.','MEAN HOURLY RETURN',(a.quant.expected_return*100).toFixed(4)+'%','Dollar correlation · '+a.quant.correlation.toFixed(2),a.quant],
+ ['Count up and down moves','The model counts rising, falling and nearly flat hours, adding one observation to each group. These estimates describe the sample and cannot predict a win.','SMOOTHED FREQUENCIES',pct(a.probability.up)+' up',pct(a.probability.down)+' down · '+pct(a.probability.flat)+' flat',a.probability],
+ ['Sketch a possible trade','Gold closed above its 20-hour average. The price analyst uses recent trading ranges to place an illustrative stop below entry and a target above it.','ENTRY PER OUNCE',usd(a.price.entry),'Stop '+usd(a.price.stop)+' · Target '+usd(a.price.target),a.price],
+ [m.size?'Draft a paper proposal':'The veto wins',m.size?'All four directional analysts agree. Three are required. The manager subtracts spread from the scenario payoff and limits size using the simulated $100,000 account. No order is sent.':'All four directional analysts agree, but the spread exceeds the red team’s limit. Even a positive estimated payoff cannot override that veto.','PAPER DECISION',m.side+' · '+m.size+' oz','Scenario EV '+usd(m.ev)+'/oz · 95% loss quantile '+usd(m.var95),m]);
+ const [title,copy,unit,value,extra,out]=steps[i];
+ for(const [id,x] of Object.entries({headline:title,copy,unit,metric:value,extra,counter:'STEP 0'+(i+1)+' / 0'+steps.length,output:JSON.stringify(out,null,2),log:r.log.join('\n')}))$(id).textContent=x;
+ if(!i){
+ const low=Math.min(...v),range=Math.max(...v)-low;
+ $('extra').innerHTML='<svg viewBox="0 0 300 68" role="img" aria-label="Hourly gold closes from '+usd(v[0])+' to '+usd(v.at(-1))+'"><polyline stroke="#ffcf73" stroke-width="2" fill="none" points="'+v.map((x,k)=>[k*15,62-55*(x-low)/range].join(',')).join(' ')+'"/></svg>';
+ }
+ const [file,line,code]=src[i];$('code').textContent=code;$('code').scrollTop=0;
+ $('link').textContent=file+' · line '+line+' ↗';$('link').href='https://github.com/SatenderKumar3024/gold-desk-multi-agent/blob/main/'+file+'#L'+line;
+ $('seek').max=last;$('seek').value=i;$('prev').disabled=!i;$('next').disabled=i===last;
+ if(i===last)playing=false;
+ document.body.classList.toggle('paused',!playing);
+ $('play').textContent=playing?'Ⅱ Pause':i===last?'↻ Replay':'▶ Play';
+ if(playing)timer=setTimeout(()=>{i++;draw()},Number($('speed').value));
+}
+function jump(j){playing=false;i=j;draw()}
+$('prev').onclick=()=>jump(i-1);$('next').onclick=()=>jump(i+1);
+$('seek').oninput=e=>jump(+e.target.value);
+$('play').onclick=()=>{if(i===+$('seek').max)i=0;playing=!playing;draw()};
+$('scenario').onchange=()=>{i=0;playing=!matchMedia('(prefers-reduced-motion: reduce)').matches;draw()};
+$('speed').onchange=draw;
+document.querySelector('details').ontoggle=e=>{if(e.target.open)jump(i)};
+draw();
+</script></html>
