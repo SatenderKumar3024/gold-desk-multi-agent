@@ -1,0 +1,6 @@
+# Fixed UTC replay clock and safety switches
+asof: "2026-01-07T15:00:00Z"
+seed: 42
+live: false
+require_approval: false
+max_age_seconds: 300

@@ -1,0 +1,1 @@
+"""Gold Desk data package."""
