@@ -7,5 +7,7 @@ demo:
 replay:
 	python -m src.backtest
 check: test
+	$(MAKE) -C legacy test
+	python -m ruff format --check .
 	python -m ruff check .
 	python -m mypy src mcp_servers

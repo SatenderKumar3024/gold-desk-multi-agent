@@ -1,5 +1,6 @@
 """Fail-closed state machine, with an append-only record of each transition."""
 
+from typing import Any
 import asyncio
 import sys
 from src.agents import team
@@ -20,7 +21,13 @@ def run(
     approve=None,
 ):
     history = history or {}
-    out = {"gates": [], "decision": "HOLD", "order": None, "memo": None, "reports": {}}
+    out: dict[str, Any] = {
+        "gates": [],
+        "decision": "HOLD",
+        "order": None,
+        "memo": None,
+        "reports": {},
+    }
 
     def gate(i, passed, reason):
         record = dict(gate=i, passed=passed, reason=reason)

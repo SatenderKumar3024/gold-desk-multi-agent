@@ -10,6 +10,8 @@ Why can a unanimous BUY end in HOLD? Run the same desk at 12:30 and 13:00 UTC. A
 
 ## Try it
 
+The [original guided walkthrough](https://satenderkumar3024.github.io/gold-desk-multi-agent/) remains available. Its [source and tests](legacy/README.md) run from the legacy directory and use a separate synthetic scenario. The full six-gate implementation below runs from the repository root.
+
 Open [the offline dashboard](examples/desk.html) locally after downloading the repository. Use Next or drag the slider through 49 decisions. Expand any analyst to read the exact typed report. The chart stops at the decision time. The next bar outcome is shown separately.
 
 From the checkout root, use Python 3.12 and Make.

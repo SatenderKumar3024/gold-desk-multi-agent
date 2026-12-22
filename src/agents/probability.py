@@ -27,8 +27,11 @@ def analyze(v: View) -> Probability:
         vote=direction(u - d, 0.08),
         confidence=max(u, d, f),
         rationale=f"Posterior counts {counts}, flat band ±0.15 USD",
-        sources=["XAUUSD"],
-        invalidation=["Distribution change", "Band change"],
+        sources=("XAUUSD",),
+        invalidation=(
+            "Distribution change",
+            "Band change",
+        ),
         odds=Odds(up=u, down=d, flat=f),
         trend=abs(u - d),
         range_bound=1 - abs(u - d),

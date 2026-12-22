@@ -39,7 +39,7 @@ async def pull(c, log, provider=mock, stdio=False):
             if env.tool != name or not env.healthy or env.time != clock(c.index):
                 raise ValueError(name + " unhealthy or timestamp mismatch")
             values[field] = env.data
-        snap = Snapshot(asof=clock(c.index), **values)
+        snap = Snapshot.model_validate(dict(asof=clock(c.index), **values))
         check(snap, clock(c.index), c)
         return snap
 

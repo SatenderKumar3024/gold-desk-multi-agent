@@ -1,7 +1,7 @@
 """Draft a cost-adjusted scenario memo, with veto authority reserved to gates."""
 
 from math import floor
-from src.schemas import Memo
+from src.schemas import Memo, Side
 from .base_agent import persona
 
 
@@ -17,7 +17,7 @@ def synthesize(reports, c, account, history, spread):
         if key != "macro_redlines":
             totals[r.vote] += w
         reasons.append(f"{key} [{r.vote}, weight {w:.3f}] {r.rationale}")
-    side = "BUY" if totals["BUY"] > totals["SELL"] else "SELL"
+    side: Side = "BUY" if totals["BUY"] > totals["SELL"] else "SELL"
     agreement = totals[side] / sum(totals.values()) if sum(totals.values()) else 0
     win, loss = (odds.up, odds.down) if side == "BUY" else (odds.down, odds.up)
     if agreement < c.agreement or agreement <= 0.5 or side != p.vote or win <= loss:

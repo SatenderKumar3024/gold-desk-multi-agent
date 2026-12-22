@@ -1,5 +1,6 @@
 """Construct reduced immutable inputs before dispatch to independent workers."""
 
+from types import ModuleType
 from concurrent.futures import ThreadPoolExecutor
 from src.schemas import View, Lines, Factors, NewsView
 from . import news_event, macro_redlines, quant, probability, price_action
@@ -19,7 +20,7 @@ def lines(s):
 
 def team(s, c):
     v = View(spot=s.prices.spot)
-    tasks = [
+    tasks: list[tuple[ModuleType, *tuple[object, ...]]] = [
         (
             news_event,
             NewsView(

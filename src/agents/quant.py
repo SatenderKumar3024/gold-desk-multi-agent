@@ -28,8 +28,16 @@ def analyze(v: Factors) -> Quant:
         vote=direction(alpha, 0.1 * vol),
         confidence=0.55 + 0.3 * (1 - prob),
         rationale=f"Factor return {alpha:.6f}, sign p={prob:.3f}, basis drag {carry:.6f}",
-        sources=["GC", "XAUUSD", "DXY", "TIPS"],
-        invalidation=["Factor sign flip", "Unstable basis"],
+        sources=(
+            "GC",
+            "XAUUSD",
+            "DXY",
+            "TIPS",
+        ),
+        invalidation=(
+            "Factor sign flip",
+            "Unstable basis",
+        ),
         alpha=alpha,
         expected_return=alpha,
         volatility=vol,

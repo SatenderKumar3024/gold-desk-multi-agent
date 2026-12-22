@@ -12,7 +12,7 @@ def replay(c, log, steps=1, stdio=False, approve=None):
     a = Account()
     history: dict[str, tuple[int, int]] = {}
     trades = []
-    blocks = Counter()
+    blocks: Counter[str] = Counter()
     dd = 0.0
     if steps < 1 or c.index + steps >= len(tape()):
         raise ValueError("missing settlement bar")

@@ -13,4 +13,5 @@ check_untyped_defs=true
 ignore_missing_imports=true
 explicit_package_bases=true
 [tool.ruff]
+extend-exclude=["legacy"]
 target-version="py312"

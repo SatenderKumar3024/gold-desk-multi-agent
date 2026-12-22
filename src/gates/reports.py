@@ -1,8 +1,8 @@
 """Gate 1 enforces role identity, typed payload and minimum confidence."""
 
-from src.schemas import News, Red, Quant, Probability, Price
+from src.schemas import Report, News, Red, Quant, Probability, Price
 
-TYPES = dict(
+TYPES: dict[str, type[Report]] = dict(
     news_event=News,
     macro_redlines=Red,
     quant=Quant,

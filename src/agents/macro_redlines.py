@@ -44,7 +44,12 @@ def analyze(v: Lines, c: Config) -> Red:
         vote="HOLD",
         confidence=1,
         rationale=", ".join(x.name + " " + x.status for x in r),
-        sources=["calendar", "prices", "DXY", "TIPS"],
-        invalidation=["Refresh on every bar"],
+        sources=(
+            "calendar",
+            "prices",
+            "DXY",
+            "TIPS",
+        ),
+        invalidation=("Refresh on every bar",),
         rules=r,
     )

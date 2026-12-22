@@ -23,8 +23,16 @@ def analyze(v: NewsView, minutes: float) -> News:
         vote=direction(score, 0.1),
         confidence=0.55 + 0.35 * abs(score),
         rationale=f"Wire and demand score {score:.3f} across {len(v.news)} stories",
-        sources=["news", "calendar", "GLD", "official buying"],
-        invalidation=["Revised wire", "Event time changed"],
+        sources=(
+            "news",
+            "calendar",
+            "GLD",
+            "official buying",
+        ),
+        invalidation=(
+            "Revised wire",
+            "Event time changed",
+        ),
         sentiment=score,
         events=v.calendar,
         risk="HIGH" if any(a <= v.asof <= b for a, b in windows) else "NORMAL",
