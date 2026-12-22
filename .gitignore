@@ -1,11 +1,15 @@
-# Keep private settings, transient state and generated files local.
+# Local state and private credentials
 .env*
 !.env.example
-*.pem
 *.key
+*.pem
+*.p12
+secrets/
 .venv/
 __pycache__/
 *.pyc
+*.egg-info/
 .*_cache/
 runs/
 .ipynb_checkpoints/
+dist/

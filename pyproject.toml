@@ -1,11 +1,16 @@
-# Source checkout and quality tooling
+# Research workspace, executed from checkout
 [project]
 name="gold-desk-multi-agent"
 version="0.1.0"
 requires-python=">=3.12"
-dependencies=["mcp==1.29.0","pydantic==2.13.4","PyYAML==6.0.3"]
+dynamic=["dependencies"]
+[tool.setuptools.dynamic]
+dependencies={file=["requirements.txt"]}
+[tool.setuptools.packages.find]
+include=["src*", "mcp_servers*"]
 [tool.mypy]
 check_untyped_defs=true
 ignore_missing_imports=true
+explicit_package_bases=true
 [tool.ruff]
 target-version="py312"

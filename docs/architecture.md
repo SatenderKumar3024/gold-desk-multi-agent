@@ -1,2 +1,2 @@
-# Trust boundaries
-Only the broker can record a fill. Analysts see role-specific immutable inputs. The manager proposes a trade and deterministic checks authorize or reject it. No network credentials are needed.
+# Trust boundary
+Only a deterministic controller may authorize simulated orders. Feed text and specialist outputs are untrusted inputs. The broker has no network connection.
