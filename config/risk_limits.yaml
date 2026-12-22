@@ -1,0 +1,9 @@
+# Account fractions and absolute exposure in USD, size in whole ounces
+risk: 0.002
+kelly_cap: 0.01
+max_oz: 25
+daily_loss: 0.02
+drawdown: 0.05
+exposure: 85000
+slippage: 0.05
+var_limit: 350

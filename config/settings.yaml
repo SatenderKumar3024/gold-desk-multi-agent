@@ -1,0 +1,5 @@
+# Synthetic replay offset, freshness in seconds, and execution interlock
+index: 30
+max_age: 300
+live_enabled: false
+require_approval: false
