@@ -1,0 +1,8 @@
+%% Gold Desk layers
+flowchart TD
+ A["Data · adapters and time checks"] --> B["Cognitive · specialists and manager"]
+ B --> C["Validation · contracts and arithmetic"]
+ C --> D["Risk · constraints and vetoes"]
+ D --> E["Execution · simulated fills"]
+ A & B & C & D & E -.-> F["Observability · JSONL chain and alerts"]
+ style F fill:#185a71,color:#fff

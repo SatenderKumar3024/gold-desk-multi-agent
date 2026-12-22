@@ -1,0 +1,40 @@
+<!doctype html>
+<!-- Gold Desk offline audit viewer. No remote resources or order routing. -->
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gold Desk • Replay</title>
+<style>
+*{box-sizing:border-box}body{background:#091522;color:#eef5fb;font:15px/1.5 system-ui;margin:0 auto;padding:3vw;max-width:1180px}
+header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}h1,h2,p{margin:0}h1{font-size:36px;letter-spacing:-1px}h2{font-size:17px;margin-bottom:12px}small,label{font-size:12px;letter-spacing:1.4px;color:#acc3db;text-transform:uppercase}strong{font-size:24px}button,section,nav{border-radius:12px;background:#112236;border:1px solid #28405a;padding:20px}button{color:white;padding:8px 15px;cursor:pointer}button:hover{background:#28405a}nav{margin:18px 0;padding:12px}input{flex:1;accent-color:#ffcc70;min-width:85px}
+main{display:grid;grid-template-columns:1.5fr 1fr;gap:16px}section{min-width:0}#metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}b,.gold{color:#ffd079}.pass{color:#65e3c0}.fail{color:#ffad94}.muted{color:#a0b4ce}svg{width:100%;display:block}article,details{padding:10px 0;border-top:1px solid #294157}summary{cursor:pointer}code{font-size:14px}pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#bcd4ee;font-size:13px}footer{margin:16px 0;color:#a0b4ce}
+@media(max-width:760px){main{grid-template-columns:1fr}#metrics{grid-template-columns:1fr 1fr}strong{font-size:20px}section{padding:14px}nav{gap:6px}header{gap:4px}button{padding:6px}}
+</style>
+<header><div><small class="gold">XAUUSD • 05 MIN • 07 JAN 2026</small><h1>Gold Desk</h1></div><div><small>Offline replay &nbsp; / &nbsp; Synthetic data</small><p id="stats"></p></div></header>
+<nav><button id="prev">← Prev</button><input type="range" id="bar" min="0" value="0" aria-label="Decision number"><button id="next">Next →</button><b id="time"></b></nav>
+<div id="metrics"></div>
+<main><section><div class="row"><h2>Gold spot · USD / oz</h2><small>31 closed bars</small></div><div id="chart"></div><div class="row" id="levels"></div></section>
+<section><h2>Order controls</h2><div id="checks"></div></section>
+<section><h2>Analyst reports</h2><div id="team"></div></section>
+<section><h2>Manager draft</h2><div id="draft"></div><h2 style="margin-top:18px">Next bar outcome</h2><div id="result"></div></section></main>
+<footer>Illustrative research only. Scenario EV assumes full bracket payoffs. It does not estimate the realized one-bar return. Expand reports for the model inputs and limits.</footer>
+<script>
+const {frames,stats}=REPLAY_DATA;
+const el=id=>document.getElementById(id),bar=el('bar'),fmt=x=>x==null?'—':x.toFixed(2);
+bar.max=frames.length-1;
+el('stats').textContent=stats.bars+' decisions  ·  '+stats.trades+' fills  ·  '+(stats.bars-stats.trades)+' holds';
+function render(){
+ const i=+bar.value, f=frames[i],m=f.memo,ps=f.prices;
+ el('time').textContent=f.time+' UTC   ·   '+(i+1)+' / '+frames.length;
+ el('metrics').innerHTML=[['Final decision',f.decision],['Spot',fmt(ps.at(-1))],['Filled oz',f.settlement?m.size:0],['Equity before USD',fmt(f.equity)]].map(([k,v])=>'<section><small>'+k+'</small><p><strong>'+v+'</strong></p></section>').join('');
+ const prices=m&&m.action!=='HOLD'?[...ps,m.stop,m.target]:ps,lo=Math.min(...prices)-.5,hi=Math.max(...prices)+.5,y=v=>20+(hi-v)*215/(hi-lo),line=(v,c)=>'<path d="M10 '+y(v)+'H510" stroke="'+c+'" stroke-dasharray="4 5"/><text x="516" y="'+(y(v)+5)+'" font-size="14" fill="'+c+'">'+fmt(v)+'</text>';
+ el('chart').innerHTML='<svg role="img" aria-label="Trailing spot prices" viewBox="0 0 590 265">'+[hi,(hi+lo)/2,lo].filter(v=>prices===ps||Math.min(Math.abs(y(v)-y(m.stop)),Math.abs(y(v)-y(m.target)))>19).map(v=>line(v,'#829dbb')).join('')+'<polyline stroke="#ffd079" stroke-width="3" fill="none" points="'+ps.map((v,j)=>(10+j*500/30)+','+y(v)).join(' ')+'"/>'+(prices!==ps?line(m.stop,'#ffad94')+line(m.target,'#65e3c0'):'')+'</svg>';
+ el('levels').innerHTML=prices!==ps?'<span class="fail">Stop '+fmt(m.stop)+'</span><b>Entry '+fmt(m.entry)+'</b><span class="pass">Target '+fmt(m.target)+'</span>':'No directional bracket';
+ el('checks').innerHTML=['Feed health','Reports','Consensus','Math','Risk limits','Execution'].map((n,j)=>{const g=f.gates[j];return '<article><div class="row"><span>0'+j+' &nbsp; '+n+'</span><code class="'+(!g?'muted':g.passed?'pass':'fail')+'">'+(!g?'SKIP':g.passed?'PASS':'STOP')+'</code></div></article>'}).join('');
+ const last=f.gates.at(-1);el('checks').append(document.createTextNode(last.reason));
+ el('team').replaceChildren();
+ f.reports.forEach(r=>{const d=document.createElement('details'),s=document.createElement('summary'),p=document.createElement('pre');s.textContent=r.role.replaceAll('_',' ')+'   ·   '+r.vote+'   ·   '+Math.round(r.confidence*100)+'% confidence';p.textContent=JSON.stringify(r,null,2);d.append(s,p);el('team').append(d)});
+ el('draft').textContent=m?m.action+' • '+fmt(m.agreement*100)+'% support':'No draft. Reports blocked.';
+ if(m){for(const [k,v] of [['Scenario EV / oz',m.ev],['Reward / risk',m.rr],['VaR 95% · USD',m.var95],['Capped Kelly %',m.kelly*100]])el('draft').insertAdjacentHTML('beforeend','<article class="row">'+k+'<b>'+fmt(v)+'</b></article>');const d=document.createElement('details'),s=document.createElement('summary'),p=document.createElement('pre');s.textContent='Read rationale';p.textContent=m.rationale;d.append(s,p);el('draft').append(d)}
+ el('result').textContent=f.settlement?f.settlement.reason+' at '+fmt(f.settlement.exit)+' • net USD '+fmt(f.settlement.pnl):'No paper fill';
+}
+bar.oninput=render;el('prev').onclick=()=>{bar.stepDown();render()};el('next').onclick=()=>{bar.stepUp();render()};render();
+</script></html>

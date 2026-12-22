@@ -1,0 +1,16 @@
+%% Gold Desk gates
+flowchart TD
+ A{"G0 · Healthy feeds?"} -->|Pass| B{"G1 · Valid reports?"}
+ B -->|Pass| C{"G2 · Consensus?"}
+ C -->|Pass| D{"G3 · Economics?"}
+ D -->|Pass| E{"G4 · Within limits?"}
+ E -->|Pass| F{"G5 · Authorized paper fill?"}
+ F -->|Pass| G["Record order"]
+ A -->|Fail| X["HOLD · alert + audit"]
+ B -->|Fail| X
+ C -->|Fail| X
+ D -->|Fail| X
+ E -->|Fail| X
+ F -->|Fail| X
+ style G fill:#126047,color:#fff
+ style X fill:#932e35,color:#fff
