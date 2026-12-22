@@ -10,9 +10,9 @@ The validator works from raw bars and the account. Comparisons use absolute and 
 | Costs | C = spread + 2 × slippage | 0.20 + 0.10 = 0.30 |
 | Scenario EV | win × G − loss × L − C. Flat still pays friction. | 3.39429 per oz |
 | Reward / risk | (G − C)/(L + C) | 1.70691 |
-| Kelly proxy | Clip EV/(G − C) to [0, 0.01] for positive net reward. | 1% cap |
+| Capped Kelly | Maximize weighted log growth over the three scenario payoffs, limited to 1%. | 1% cap |
 | Position | Floor equity × min(0.002, Kelly)/(L + C), then cap at 25. | 65 before cap, 25 after |
 | Planned loss | Size × (L + C) | USD 76.77 |
 | Parametric VaR | 95th standard normal quantile × sample standard deviation of 30 simple returns × entry × size | USD 26.21 for one bar |
 
-**Interpretation matters.** Mapping direction to full bracket payoffs is a hypothetical stress scenario. Direction frequencies do not estimate target-before-stop probabilities. The Kelly proxy is a sizing heuristic, not a three-outcome log-optimal solution. VaR assumes zero drift and Gaussian returns and excludes costs and gaps. It is not a maximum loss. The first actual simulated time exit at 2659.66 earns (2659.66 − 2658.39 − 0.30) × 25 = USD 24.25. Do not extrapolate fixture results to capital allocation.
+**Interpretation matters.** Mapping direction to full bracket payoffs is a hypothetical stress scenario. Direction frequencies do not estimate target-before-stop probabilities. Kelly only optimizes the hypothetical payoffs. Let b = net reward/risk and d = C/(L+C). The manager solves win × b/(1+bf) − loss/(1−f) − flat × d/(1−df) = 0 by bisection, using zero for a nonpositive initial derivative. The validator clears denominators and solves the quadratic independently. Both enforce the cap before sizing. VaR assumes zero drift and Gaussian returns and excludes costs and gaps. It is not a maximum loss. The first actual simulated time exit at 2659.66 earns (2659.66 − 2658.39 − 0.30) × 25 = USD 24.25. Do not extrapolate fixture results to capital allocation.

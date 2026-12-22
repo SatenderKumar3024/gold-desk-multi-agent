@@ -4,6 +4,7 @@ from collections import Counter
 from mcp_servers.market_data import tape
 from src.execution.paper import order, settle
 from src.pipeline import run
+from src.mcp_client import clock
 from src.schemas import Bar, Account
 from src.agents.base_agent import direction
 
@@ -25,6 +26,8 @@ def replay(c, log, steps=1, stdio=False, approve=None):
         bar = Bar(**tape()[i + 1]["spot"])
         cost = tape()[i]["spread"] + 2 * c.slippage
         log("settlement_feed", bar.model_dump(mode="json"))
+        if bar.time != clock(i + 1) or bar.time.date() != clock(i).date():
+            raise ValueError("invalid or cross-session settlement time")
         fill = settle(out["order"], bar, cost)
         log("settlement", fill)
         out["fill"] = fill

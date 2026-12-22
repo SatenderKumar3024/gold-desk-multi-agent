@@ -16,6 +16,6 @@ def check(s, now, c):
         raise ValueError("misaligned series")
     if any(not 0 <= (s.asof - n.time).total_seconds() <= c.max_age for n in s.news):
         raise ValueError("invalid publication time")
-    if not {"CPI", "NFP", "FOMC", "PCE"} <= {e.name for e in s.calendar}:
+    if not {"CPI", "NFP", "FOMC", "PCE"} <= {e.name for e in s.calendar if e.high}:
         raise ValueError("calendar incomplete")
     return "five healthy feeds, aligned UTC bars"

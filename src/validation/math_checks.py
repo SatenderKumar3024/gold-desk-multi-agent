@@ -42,7 +42,16 @@ def recompute(m: Memo, s, a, c) -> Numbers:
     if net <= 0:
         raise ValueError("cost exceeds target")
     ev = pw * gain - pl * loss - fee
-    k = min(c.kelly_cap, max(0.0, ev / net))
+    # Clear positive denominators in the three-state log-growth derivative.
+    # The smaller root is the optimum in [0, 1) when initial growth is positive.
+    b, d = net / (loss + fee), fee / (loss + fee)
+    pf = m.odds.flat
+    linear = -pw * b * (1 + d) - pl * (b - d) - pf * d * (b - 1)
+    constant = ev / (loss + fee)
+    k = 0.0
+    if constant > 0:
+        discriminant = linear**2 - 4 * b * d * constant
+        k = min(c.kelly_cap, 2 * constant / (-linear + discriminant**0.5))
     qty = min(c.max_oz, floor(min(k, c.risk) * a.equity / (loss + fee)))
     sigma = stdev([(y.close / x.close) - 1 for x, y in pairwise(bars)])
     return Numbers(

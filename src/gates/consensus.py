@@ -6,6 +6,8 @@ from math import isclose
 def check(m, reports, c, history):
     if m.action == "HOLD":
         raise ValueError("manager abstained")
+    if m.action != reports["price_action"].vote:
+        raise ValueError("chart disagreement")
     support = total = 0.0
     for name, r in reports.items():
         if name == "macro_redlines":

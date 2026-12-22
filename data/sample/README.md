@@ -1,0 +1,2 @@
+# Synthetic five-minute tape
+bars.json contains 80 aligned synthetic records from 10:00 to 16:35 UTC on January 7, 2026. Each row carries two OHLCV objects (spot and illustrative GC), DXY, real yield in percentage points and spread in USD per troy ounce. Volumes are arbitrary counts. The generator uses seed 3024, a direction change at index 44 and a spread shock at index 35. The files contain no vendor observations. Rebuild from the project root with python examples/generate.py.

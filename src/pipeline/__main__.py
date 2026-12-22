@@ -26,7 +26,7 @@ def main(steps=1):
     if out["memo"]:
         print(out["memo"].model_dump_json(indent=2))
     for g in out["gates"]:
-        print("G", g["gate"], "PASS" if g["passed"] else "FAIL", g["reason"])
+        print("G" + str(g["gate"]), "PASS" if g["passed"] else "FAIL", g["reason"])
     print("FINAL", out["decision"], out["order"] or "No order")
     print(json.dumps(stats, indent=2))
     print("Audit", log.path, verify(log.path, log.head))

@@ -46,6 +46,16 @@ def verify(path, expected=None):
     rows = Path(path).read_text().splitlines()
     for i, line in enumerate(rows):
         row = json.loads(line)
+        if (
+            not isinstance(row, dict)
+            or set(row) != {"seq", "prev", "hash", "event", "data"}
+            or encode(row) != line
+        ):
+            raise ValueError("malformed audit record")
+        if row["event"] in ("seal", "abort") and (
+            i != len(rows) - 1 or row["data"] != i
+        ):
+            raise ValueError("unexpected terminal record")
         h = row.pop("hash")
         if row["seq"] != i or row["prev"] != head or digest(row) != h:
             raise ValueError("broken chain")

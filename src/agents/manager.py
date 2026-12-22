@@ -5,6 +5,32 @@ from src.schemas import Memo, Side
 from .base_agent import persona
 
 
+def capped_kelly(
+    win: float, loss: float, flat: float, rr: float, friction: float, cap: float
+) -> float:
+    """Maximize expected log growth under the three hypothetical payoffs."""
+    if rr <= 0 or win * rr <= loss + flat * friction or cap == 0:
+        return 0.0
+
+    def slope(f):
+        return (
+            win * rr / (1 + rr * f)
+            - loss / (1 - f)
+            - flat * friction / (1 - friction * f)
+        )
+
+    if cap < 1 and slope(cap) >= 0:
+        return cap
+    lo, hi = 0.0, cap
+    for _ in range(52):
+        mid = (lo + hi) / 2
+        if slope(mid) > 0:
+            lo = mid
+        else:
+            hi = mid
+    return (lo + hi) / 2
+
+
 def synthesize(reports, c, account, history, spread):
     persona("manager")
     p = reports["price_action"]
@@ -14,7 +40,9 @@ def synthesize(reports, c, account, history, spread):
     for key, r in reports.items():
         hits, count = history.get(key, (0, 0))
         w = (hits + 2) / (count + 4) * r.confidence
-        if key != "macro_redlines":
+        if key == "macro_redlines":
+            w = 0.0
+        else:
             totals[r.vote] += w
         reasons.append(f"{key} [{r.vote}, weight {w:.3f}] {r.rationale}")
     side: Side = "BUY" if totals["BUY"] > totals["SELL"] else "SELL"
@@ -28,7 +56,7 @@ def synthesize(reports, c, account, history, spread):
     reward = abs(p.target - p.entry) - cost
     ev = win * reward - loss * risk - odds.flat * cost
     rr = reward / risk
-    kelly = min(c.kelly_cap, max(0, ev / reward)) if reward > 0 else 0
+    kelly = capped_kelly(win, loss, odds.flat, rr, cost / risk, c.kelly_cap)
     size = (
         min(c.max_oz, floor(account.equity * min(c.risk, kelly) / risk))
         if side != "HOLD"

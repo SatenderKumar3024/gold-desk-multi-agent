@@ -3,7 +3,7 @@
 from pathlib import Path
 import yaml
 from src.schemas import Model, Pos, Unit
-from pydantic import Field, ConfigDict
+from pydantic import Field, ConfigDict, model_validator
 
 
 class Config(Model):
@@ -30,6 +30,12 @@ class Config(Model):
     rr: Pos
     min_atr: Pos
     max_atr: Pos
+
+    @model_validator(mode="after")
+    def ordered(self):
+        if self.min_atr > self.max_atr:
+            raise ValueError("inverted ATR bounds")
+        return self
 
 
 def config() -> Config:

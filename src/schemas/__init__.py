@@ -52,7 +52,7 @@ class Macro(Model):
 class Event(Model):
     name: Text
     time: AwareDatetime
-    high: bool
+    high: bool = Field(strict=True)
 
 
 class Story(Model):
@@ -146,6 +146,17 @@ class Probability(Report):
     range_bound: Unit
     intervals: tuple[tuple[Unit, Unit], tuple[Unit, Unit], tuple[Unit, Unit]]
     brier: float = Field(ge=0, le=2)
+
+    @model_validator(mode="after")
+    def posterior(self):
+        if not isclose(self.trend + self.range_bound, 1):
+            raise ValueError("invalid regime probability")
+        for bounds, p in zip(
+            self.intervals, (self.odds.up, self.odds.down, self.odds.flat)
+        ):
+            if not bounds[0] <= p <= bounds[1]:
+                raise ValueError("interval excludes estimate")
+        return self
 
 
 class Price(Report):

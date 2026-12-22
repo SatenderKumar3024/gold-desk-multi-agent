@@ -13,7 +13,8 @@ Use the repository root for all commands. Install from the lock file in the READ
 python - <<'PY'
 from pathlib import Path
 from src.observability.audit import verify
-p = max(Path("runs").glob("*.jsonl"), key=lambda x: x.stat().st_mtime_ns)
+import os
+p = max(Path(os.getenv('DESK_RUNS','runs')).glob("*.jsonl"), key=lambda x: x.stat().st_mtime_ns)
 print(p, verify(p))
 PY
 ```

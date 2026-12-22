@@ -1,6 +1,7 @@
 """Validate and audit each tool envelope. Never silently switch providers after errors."""
 
 import sys
+import json
 import asyncio
 from datetime import datetime, UTC, timedelta
 from pydantic import AwareDatetime, StrictBool
@@ -39,7 +40,12 @@ async def pull(c, log, provider=mock, stdio=False):
             if env.tool != name or not env.healthy or env.time != clock(c.index):
                 raise ValueError(name + " unhealthy or timestamp mismatch")
             values[field] = env.data
-        snap = Snapshot.model_validate(dict(asof=clock(c.index), **values))
+        snap = Snapshot.model_validate_json(
+            json.dumps(
+                dict(asof=clock(c.index).isoformat(), **values), allow_nan=False
+            ),
+            strict=True,
+        )
         check(snap, clock(c.index), c)
         return snap
 

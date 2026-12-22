@@ -211,6 +211,8 @@ flowchart TD
 
 </details>
 
+See the [release checks and maintainer commands](docs/release.md) for verification and publication.
+
 ## Roadmap
 
 1. Add release-time vintages and holiday-aware sessions for licensed data.
