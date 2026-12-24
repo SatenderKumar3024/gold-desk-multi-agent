@@ -1,6 +1,7 @@
-"""Gate 0 checks independent clock alignment, news publication and bar completeness."""
+"""Gate 0 checks clocks, publication times, bar completeness and the futures cross-check."""
 
 from datetime import timedelta
+from statistics import median
 
 
 def check(s, now, c):
@@ -18,4 +19,7 @@ def check(s, now, c):
         raise ValueError("invalid publication time")
     if not {"CPI", "NFP", "FOMC", "PCE"} <= {e.name for e in s.calendar if e.high}:
         raise ValueError("calendar incomplete")
+    basis = [g.close - p.close for g, p in zip(s.prices.gc, s.prices.spot)]
+    if max(abs(x - median(basis)) for x in basis) > c.basis_jump:
+        raise ValueError("spot and futures disagree")
     return "five healthy feeds, aligned UTC bars"

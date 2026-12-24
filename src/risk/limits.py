@@ -4,6 +4,8 @@
 def exposures(m, a, c, cost):
     if m.size <= 0 or m.size > c.max_oz or m.stop <= 0 or m.stop == m.entry:
         raise ValueError("invalid stop or size")
+    if a.positions >= c.max_positions:
+        raise ValueError("position already open")
     worst = m.size * (abs(m.entry - m.stop) + cost)
     if worst > a.equity * c.risk + 1e-8:
         raise ValueError("trade budget")

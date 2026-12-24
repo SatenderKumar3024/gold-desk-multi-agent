@@ -193,3 +193,19 @@ class Account(Model):
     peak: Pos = 100000
     day_open: Pos = 100000
     exposure: float = Field(ge=0, default=0)
+    positions: int = Field(ge=0, default=0)
+
+
+class Touch(Model):
+    target: Unit
+    stop: Unit
+    timeout: Unit
+    ev: float
+    drift: float = Field(ge=0)
+    observed_drift: float
+
+    @model_validator(mode="after")
+    def complete(self):
+        if not isclose(self.target + self.stop + self.timeout, 1, abs_tol=1e-9):
+            raise ValueError("outcomes must sum to one")
+        return self

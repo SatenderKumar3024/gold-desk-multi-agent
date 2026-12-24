@@ -88,10 +88,14 @@ class Integration(unittest.TestCase):
             self.assertIsNone(run(c, silent, order)["order"])
         self.assertIsNotNone(run(c, silent, order, approve=lambda m: True)["order"])
 
-    def test_regression(self):
+    def test_version_one_settings_still_reproduce(self):
         events = []
         with redirect_stderr(StringIO()):
-            _, stats = replay(config(), lambda k, v: events.append((k, v)), 49)
+            _, stats = replay(
+                config().model_copy(update=dict(horizon=1, first_touch=False)),
+                lambda k, v: events.append((k, v)),
+                49,
+            )
         self.assertEqual(stats["trades"], 20)
         self.assertEqual(stats["net_usd"], 316.75)
         self.assertEqual(

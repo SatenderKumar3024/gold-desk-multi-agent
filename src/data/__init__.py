@@ -30,6 +30,12 @@ class Config(Model):
     rr: Pos
     min_atr: Pos
     max_atr: Pos
+    first_touch: bool
+    horizon: int = Field(ge=1)
+    paths: int = Field(ge=100)
+    drift_errors: float = Field(ge=0)
+    basis_jump: Pos
+    max_positions: int = Field(ge=1)
 
     @model_validator(mode="after")
     def ordered(self):
@@ -40,6 +46,6 @@ class Config(Model):
 
 def config() -> Config:
     values = {}
-    for name in ("settings", "risk_limits", "gates", "redlines"):
+    for name in ("settings", "risk_limits", "gates", "redlines", "first_touch"):
         values.update(yaml.safe_load(Path("config", name + ".yaml").read_text()))
     return Config(**values)

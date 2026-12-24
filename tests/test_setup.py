@@ -11,7 +11,7 @@ class Setup(unittest.TestCase):
     def test_runtime(self):
         self.assertEqual(
             tomllib.loads(Path("pyproject.toml").read_text())["project"]["version"],
-            "0.1.0",
+            "0.2.0",
         )
         self.assertEqual(pydantic.VERSION.split(".")[0], "2")
         self.assertTrue(yaml.safe_load("true"))

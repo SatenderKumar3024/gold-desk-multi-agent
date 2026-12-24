@@ -4,6 +4,7 @@ import argparse
 import json
 from src.data import config
 from src.observability.audit import Audit, verify
+from src.observability.reconcile import reconcile
 from src.backtest import replay
 
 
@@ -30,6 +31,7 @@ def main(steps=1):
     print("FINAL", out["decision"], out["order"] or "No order")
     print(json.dumps(stats, indent=2))
     print("Audit", log.path, verify(log.path, log.head))
+    print("Reconciled", reconcile(log.path, log.head))
 
 
 if __name__ == "__main__":
