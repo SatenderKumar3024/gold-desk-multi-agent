@@ -6,6 +6,9 @@ Use the repository root for all commands. Install from the lock file in the READ
 - Run **python -m src.pipeline --index 36** for an event blackout. No order should appear. Use **python -m src.pipeline --stdio** to exercise the SDK. If the server fails, check the active environment and installed lock, then examine the last request in the log.
 - Set require_approval to true in settings.yaml. Type APPROVE exactly after reviewing the displayed draft. Any other entry prevents the fill. Keep live_enabled false. An enabled live flag fails closed even after approval.
 - Set DESK_RUNS to a writable local directory. Keep the printed receipt separately. To verify the most recent file, run the code below. For independent verification, supply the saved digest as the second argument to verify.
+- Run **python -m src.drills** to attack the desk on purpose. Any line marked FAIL means a control changed.
+- Run **python -m src.observability.reconcile runs/FILE.jsonl --receipt DIGEST** to rebuild the profit from the log alone.
+- To reproduce v0.1.0, set horizon to 1 and first_touch to false in config/first_touch.yaml.
 - Run **python -m examples.dashboard** to rebuild the standalone viewer from a fresh default replay. Rebuild the tape with **python examples/generate.py** only in a clean checkout. Check the diff before committing.
 - A failed audit write is an operational fault. Stop the run, retain incomplete logs, restore disk space and permissions, and replay in a new directory. A new replay starts a fresh simulated account.
 

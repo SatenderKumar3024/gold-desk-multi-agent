@@ -12,7 +12,7 @@ The red-lines analyst has veto responsibilities and zero directional voting powe
 
 ## Execution and evidence
 
-A paper order is an in-memory fill record. No network broker exists. Only settled orders update the simulated account. One run covers a single UTC date and a single position at a time. Every new invocation resets equity and weights.
+A paper order is an in-memory fill record. No network broker exists. Only settled orders update the simulated account. One run covers a single UTC date and a single position at a time. Orders stay open until the stop, target or 12-bar limit. While one is open, Gate 4 sees its exposure and rejects another. Every new invocation resets equity and weights.
 
 Audit records contain the run inputs, requests, responses, derived reports, memo, independently calculated metrics, gates, decision and any settlement or reflection. Sequence numbers and SHA-256 link canonical JSON to the previous row. The file is opened exclusively, sealed, synced and marked read-only. Compare the terminal digest with an independently retained receipt to detect wholesale replacement. Owners can change local permissions. For regulated retention, archive externally under a write-once policy.
 

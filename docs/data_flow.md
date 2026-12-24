@@ -7,8 +7,8 @@
 3. Freeze the 31-bar window as Snapshot v1.0. Pass only role-specific views. DXY is an index level. Yield series use percentage points, so a change of 0.10 is ten basis points. See the [FRED real yield series definition](https://fred.stlouisfed.org/series/DFII10) for the intended concept. No historical FRED data is bundled.
 4. Five workers analyze their inputs and emit schema-checked reports.
 5. The manager resolves conflicts using historical accuracy and current confidence. A minority can lower agreement enough to force HOLD.
-6. Reconstruct the bracket, probability vector and economics. A mismatch stops the pipeline.
+6. Reconstruct the bracket, probability vector and economics. A mismatch stops the pipeline. Then estimate which bracket line is touched first and stop if the average result after costs is not positive.
 7. Enforce limits and approval. Gates 0–2 run as soon as their inputs exist. The remaining gates follow arithmetic validation in order.
-8. Simulate entry at the decision close. Only after acceptance, read the next bar. Resolve opening gaps first, then a stop before a target if both touched, otherwise exit at close. Charge full spread plus two slippage allowances. Update equity, drawdown and directional history for the next iteration.
+8. Simulate entry at the decision close. Only after acceptance, read later bars one at a time. Resolve opening gaps first, then a stop before a target if both touched. If neither is touched within 12 bars, exit at that close. Charge full spread plus two slippage allowances. Update equity, drawdown and directional history for the next iteration.
 
 Only the controller can reach the broker. A recorded BUY draft can end as HOLD. A rejected decision has no fill and contributes no training label. This selection effect biases observed accuracy. The replay assumes zero decision latency and no overnight positions.

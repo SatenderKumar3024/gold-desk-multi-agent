@@ -1,5 +1,5 @@
 # Offline entry points after installation
-.PHONY: test demo replay check backtest dashboard
+.PHONY: test demo replay check backtest dashboard drills research
 test:
 	python -m unittest discover -s tests
 demo:
@@ -9,6 +9,10 @@ replay:
 backtest: replay
 dashboard:
 	python -m examples.dashboard
+drills:
+	python -m src.drills
+research:
+	python -m src.research
 check: test
 	$(MAKE) -C legacy test
 	python -m ruff format --check .

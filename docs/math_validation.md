@@ -15,4 +15,17 @@ The validator works from raw bars and the account. Comparisons use absolute and 
 | Planned loss | Size × (L + C) | USD 76.77 |
 | Parametric VaR | 95th standard normal quantile × sample standard deviation of 30 simple returns × entry × size | USD 26.21 for one bar |
 
-**Interpretation matters.** Mapping direction to full bracket payoffs is a hypothetical stress scenario. Direction frequencies do not estimate target-before-stop probabilities. Kelly only optimizes the hypothetical payoffs. Let b = net reward/risk and d = C/(L+C). The manager solves win × b/(1+bf) − loss/(1−f) − flat × d/(1−df) = 0 by bisection, using zero for a nonpositive initial derivative. The validator clears denominators and solves the quadratic independently. Both enforce the cap before sizing. VaR assumes zero drift and Gaussian returns and excludes costs and gaps. It is not a maximum loss. The first actual simulated time exit at 2659.66 earns (2659.66 − 2658.39 − 0.30) × 25 = USD 24.25. Do not extrapolate fixture results to capital allocation.
+## First-touch check
+
+After the table above matches, [first_touch.py](../src/validation/first_touch.py) answers a different question: which line is reached first?
+
+1. Take the 30 bar-to-bar moves in the window, with each bar's worst and best point, signed toward the trade.
+2. Let m be the mean move and e its standard error. Replace m with max(0, m − 2e).
+3. Draw bars at random for up to 12 steps. The stop wins a tie. Repeat 1,000 times with a fixed seed.
+4. EV = P(target) × G − P(stop) × L + average timed exit − C. Require EV > 0.
+
+With no drift and no time limit, P(target) must equal L/(L + G). A test checks this. The draw treats bars as independent, so clustered volatility and gaps are understated. [The study](research/README.md) measures how honest the forecast is.
+
+## The memo's scenario EV
+
+**Interpretation matters.** Mapping direction to full bracket payoffs is a hypothetical stress scenario. Direction frequencies do not estimate target-before-stop probabilities. Kelly only optimizes the hypothetical payoffs. Let b = net reward/risk and d = C/(L+C). The manager solves win × b/(1+bf) − loss/(1−f) − flat × d/(1−df) = 0 by bisection, using zero for a nonpositive initial derivative. The validator clears denominators and solves the quadratic independently. Both enforce the cap before sizing. VaR assumes zero drift and Gaussian returns and excludes costs and gaps. It is not a maximum loss. With horizon 1 and first_touch false, the first v0.1.0 fill exits at 2659.66 and earns (2659.66 − 2658.39 − 0.30) × 25 = USD 24.25. By default the same order reaches its target at 2663.93 and earns (5.5414 − 0.30) × 25 = USD 131.04. Do not extrapolate fixture results to capital allocation.
