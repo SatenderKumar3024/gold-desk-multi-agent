@@ -1,0 +1,10 @@
+%% Gold Desk flow
+flowchart TD
+ A["01 · Read closed bars and point-in-time context"] --> B["02 · Validate five MCP responses"]
+ B --> C["03 · Freeze snapshot and filter views"]
+ C --> D["04 · Produce five reports concurrently"]
+ D --> E["05 · Resolve conflicts and draft memo"]
+ E --> F["06 · Rebuild the economics and first-touch odds"]
+ F --> G["07 · Apply risk limits and approvals"]
+ G --> H["08 · Fill on paper and hold to stop, target or time limit"]
+ H -. "Update future weights" .-> E

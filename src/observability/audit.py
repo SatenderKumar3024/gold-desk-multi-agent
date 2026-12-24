@@ -1,54 +1,69 @@
-"""Exclusive per-run JSONL, durable writes, linked hashes and final seal."""
+"""Exclusive-create, hash-linked JSONL with an end marker and read-only local seal."""
 
+from pathlib import Path
+from uuid import uuid4
 import hashlib
 import json
 import os
-import uuid
-from pathlib import Path
-from datetime import datetime, UTC
 
 
-def encode(obj):
-    return json.dumps(obj, sort_keys=True, allow_nan=False, default=str)
+def encode(record):
+    return json.dumps(record, sort_keys=True, separators=(",", ":"), allow_nan=False)
 
 
-def digest(row):
-    return hashlib.sha256(encode(row).encode()).hexdigest()
+def digest(record):
+    return hashlib.sha256(encode(record).encode()).hexdigest()
 
 
 class Audit:
-    def __init__(self):
-        root = Path(os.getenv("GOLD_RUNS", "runs"))
-        root.mkdir(parents=True, exist_ok=True)
-        self.path = root / f"{uuid.uuid4().hex}.jsonl"
-        self.handle = self.path.open("x")
-        self.head = "genesis"
+    def __init__(self, root=None):
+        directory = Path(root or os.getenv("DESK_RUNS", "runs"))
+        directory.mkdir(parents=True, exist_ok=True)
+        self.path = directory / (uuid4().hex + ".jsonl")
+        self.file = self.path.open("x", encoding="utf-8")
+        self.head = "0" * 64
+        self.n = 0
 
-    def log(self, event, **data):
-        row = dict(
-            at=datetime.now(UTC).isoformat(), event=event, data=data, previous=self.head
-        )
+    def __call__(self, event, data):
+        row = dict(seq=self.n, prev=self.head, event=event, data=data)
         self.head = digest(row)
-        self.handle.write(encode(dict(row, hash=self.head)) + "\n")
-        self.handle.flush()
-        os.fsync(self.handle.fileno())
+        self.file.write(encode(row | {"hash": self.head}) + "\n")
+        self.file.flush()
+        self.n += 1
 
-    def close(self):
-        self.log("seal")
-        self.handle.close()
+    def __enter__(self):
+        return self
+
+    def __exit__(self, kind, value, tb):
+        self("abort" if kind else "seal", self.n)
+        os.fsync(self.file.fileno())
+        self.file.close()
         self.path.chmod(0o444)
 
 
-def verify(path):
-    head = "genesis"
-    event = None
-    for line in Path(path).read_text().splitlines():
+def verify(path, expected=None):
+    head = "0" * 64
+    rows = Path(path).read_text().splitlines()
+    for i, line in enumerate(rows):
         row = json.loads(line)
+        if (
+            not isinstance(row, dict)
+            or set(row) != {"seq", "prev", "hash", "event", "data"}
+            or encode(row) != line
+        ):
+            raise ValueError("malformed audit record")
+        if row["event"] in ("seal", "abort") and (
+            i != len(rows) - 1 or row["data"] != i
+        ):
+            raise ValueError("unexpected terminal record")
         h = row.pop("hash")
-        if digest(row) != h or row["previous"] != head or event == "seal":
+        if row["seq"] != i or row["prev"] != head or digest(row) != h:
             raise ValueError("broken chain")
-        event = row["event"]
         head = h
-    if event != "seal":
-        raise ValueError("missing seal")
+    if (
+        not rows
+        or json.loads(rows[-1])["event"] != "seal"
+        or (expected and expected != head)
+    ):
+        raise ValueError("unsealed or unexpected head")
     return head

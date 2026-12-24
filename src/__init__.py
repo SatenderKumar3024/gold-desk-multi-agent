@@ -1,1 +1,1 @@
-"""Gold Desk src package."""
+"""Gold Desk offline research package."""

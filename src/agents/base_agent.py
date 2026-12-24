@@ -1,31 +1,12 @@
-"""Role contract and common report metadata. Prompts are descriptive policies."""
+"""Shared persona metadata and deterministic vote convention."""
 
 from pathlib import Path
-from typing import Any
-from src.schemas.models import Side
+from src.schemas import Side
 
 
-def direction(value: float) -> Side:
-    return "BUY" if value > 0 else "SELL" if value < 0 else "HOLD"
+def persona(role: str) -> str:
+    return Path("prompts", role + ".md").read_text().strip()
 
 
-def metadata(
-    role: str,
-    bias: Side,
-    confidence: float,
-    why: str,
-    sources: tuple[str, ...],
-    invalidate: str,
-) -> dict[str, Any]:
-    return dict(
-        role=role,
-        bias=bias,
-        confidence=confidence,
-        rationale=why,
-        sources=sources,
-        invalidations=(invalidate, "snapshot superseded"),
-    )
-
-
-def prompt(role: str) -> str:
-    return (Path(__file__).resolve().parents[2] / "prompts" / f"{role}.md").read_text()
+def direction(value: float, band: float = 0) -> Side:
+    return "BUY" if value > band else "SELL" if value < -band else "HOLD"

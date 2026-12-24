@@ -1,0 +1,143 @@
+{
+ "first_seed": 20000,
+ "tapes_per_market": 400,
+ "horizon_bars": 12,
+ "drift_errors": 2.0,
+ "cost_per_oz": 0.3,
+ "results": [
+  {
+   "market": "null",
+   "gate": false,
+   "trades": 263,
+   "promised": 1.58,
+   "earned": -0.48,
+   "earned_range": [
+    -0.73,
+    -0.19
+   ],
+   "coin_flip": -0.35,
+   "target_hit": 0.099
+  },
+  {
+   "market": "null",
+   "gate": true,
+   "trades": 81,
+   "promised": 1.8,
+   "earned": -0.28,
+   "earned_range": [
+    -0.8,
+    0.21
+   ],
+   "coin_flip": -0.59,
+   "target_hit": 0.099,
+   "expected": 0.5,
+   "target_forecast": 0.162,
+   "brier": 0.098
+  },
+  {
+   "market": "fat_tails",
+   "gate": false,
+   "trades": 81,
+   "promised": 1.52,
+   "earned": -0.22,
+   "earned_range": [
+    -0.78,
+    0.34
+   ],
+   "coin_flip": -0.23,
+   "target_hit": 0.148
+  },
+  {
+   "market": "fat_tails",
+   "gate": true,
+   "trades": 35,
+   "promised": 1.66,
+   "earned": -0.14,
+   "earned_range": [
+    -0.96,
+    0.64
+   ],
+   "coin_flip": -0.28,
+   "target_hit": 0.114,
+   "expected": 0.52,
+   "target_forecast": 0.166,
+   "brier": 0.104
+  },
+  {
+   "market": "revert",
+   "gate": false,
+   "trades": 59,
+   "promised": 1.52,
+   "earned": -2.06,
+   "earned_range": [
+    -2.31,
+    -1.76
+   ],
+   "coin_flip": 0.28,
+   "target_hit": 0
+  },
+  {
+   "market": "revert",
+   "gate": true,
+   "trades": 0
+  },
+  {
+   "market": "choppy",
+   "gate": false,
+   "trades": 1373,
+   "promised": 2.23,
+   "earned": 1.72,
+   "earned_range": [
+    1.53,
+    1.9
+   ],
+   "coin_flip": 0.2,
+   "target_hit": 0.519
+  },
+  {
+   "market": "choppy",
+   "gate": true,
+   "trades": 1045,
+   "promised": 2.39,
+   "earned": 1.67,
+   "earned_range": [
+    1.47,
+    1.86
+   ],
+   "coin_flip": 0.14,
+   "target_hit": 0.52,
+   "expected": 1.7,
+   "target_forecast": 0.354,
+   "brier": 0.308
+  },
+  {
+   "market": "trend",
+   "gate": false,
+   "trades": 2155,
+   "promised": 2.55,
+   "earned": 3.14,
+   "earned_range": [
+    3.03,
+    3.26
+   ],
+   "coin_flip": 0.59,
+   "target_hit": 0.743
+  },
+  {
+   "market": "trend",
+   "gate": true,
+   "trades": 2010,
+   "promised": 2.62,
+   "earned": 3.14,
+   "earned_range": [
+    3.01,
+    3.26
+   ],
+   "coin_flip": 0.58,
+   "target_hit": 0.745,
+   "expected": 2.6,
+   "target_forecast": 0.486,
+   "brier": 0.304
+  }
+ ]
+}

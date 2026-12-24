@@ -1,0 +1,2 @@
+# Contributing
+Use Python 3.12 and the locked environment. Branch from main and use a Conventional Commit. Run make check, make demo and make replay. Include a fail case for any policy change, expected units for new fields and evidence that later bars cannot affect current decisions. Update both diagrams and rendered assets when transitions change. Submit only synthetic or explicitly licensed fixtures.

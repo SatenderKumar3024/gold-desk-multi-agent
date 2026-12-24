@@ -1,6 +1,5 @@
-# Fixed UTC replay clock and safety switches
-asof: "2026-01-07T15:00:00Z"
-seed: 42
-live: false
+# Synthetic replay offset, freshness in seconds, and execution interlock
+index: 30
+max_age: 300
+live_enabled: false
 require_approval: false
-max_age_seconds: 300

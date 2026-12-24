@@ -1,1 +1,1 @@
-"""Gold Desk mcp_servers package."""
+"""Offline MCP fixture providers."""

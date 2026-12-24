@@ -1,27 +1,25 @@
-"""G0 rejects stale, future, sparse or misaligned observations."""
+"""Gate 0 checks clocks, publication times, bar completeness and the futures cross-check."""
 
 from datetime import timedelta
+from statistics import median
 
 
-def check(feed, clock, age):
-    if not 0 < age or not 0 <= (clock - feed.asof).total_seconds() <= age:
-        raise ValueError("stale or future feed")
-    for field in ("spot", "gc", "series"):
-        if hasattr(feed, field):
-            rows = getattr(feed, field)
-            if len(rows) != 21 or any(
-                r.time != feed.asof - timedelta(hours=20 - i)
-                for i, r in enumerate(rows)
-            ):
-                raise ValueError("missing or unsynchronized bars")
-    if hasattr(feed, "stories") and any(
-        not 0 <= (feed.asof - r.time).total_seconds() <= 3600 for r in feed.stories
+def check(s, now, c):
+    times = [b.time for b in s.prices.spot]
+    if not 0 <= (now - s.asof).total_seconds() <= c.max_age:
+        raise ValueError("stale or future snapshot")
+    if (
+        times != [s.asof - timedelta(minutes=5 * i) for i in reversed(range(31))]
+        or times != [b.time for b in s.prices.gc]
+        or len(s.macro.dxy) != 31
+        or len(s.macro.tips) != 31
     ):
-        raise ValueError("news timestamp")
-    if hasattr(feed, "events") and {e.name for e in feed.events} != {
-        "CPI",
-        "NFP",
-        "FOMC",
-        "PCE",
-    }:
+        raise ValueError("misaligned series")
+    if any(not 0 <= (s.asof - n.time).total_seconds() <= c.max_age for n in s.news):
+        raise ValueError("invalid publication time")
+    if not {"CPI", "NFP", "FOMC", "PCE"} <= {e.name for e in s.calendar if e.high}:
         raise ValueError("calendar incomplete")
+    basis = [g.close - p.close for g, p in zip(s.prices.gc, s.prices.spot)]
+    if max(abs(x - median(basis)) for x in basis) > c.basis_jump:
+        raise ValueError("spot and futures disagree")
+    return "five healthy feeds, aligned UTC bars"

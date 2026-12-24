@@ -1,13 +1,20 @@
-# Run from the checkout with Python 3.12.
-.PHONY: test check demo backtest
+# Offline entry points after installation
+.PHONY: test demo replay check backtest dashboard drills research
 test:
 	python -m unittest discover -s tests
-check:
-	ruff check .
-	ruff format --check .
-	mypy src mcp_servers
-	$(MAKE) test
 demo:
 	python -m src.pipeline
-backtest:
+replay:
 	python -m src.backtest
+backtest: replay
+dashboard:
+	python -m examples.dashboard
+drills:
+	python -m src.drills
+research:
+	python -m src.research
+check: test
+	$(MAKE) -C legacy test
+	python -m ruff format --check .
+	python -m ruff check .
+	python -m mypy src mcp_servers

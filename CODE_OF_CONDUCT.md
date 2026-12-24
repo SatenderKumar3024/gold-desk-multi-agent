@@ -1,0 +1,2 @@
+# Community agreement
+Review calculations and code respectfully. Give reproducible examples and acknowledge uncertainty. Harassment, disclosure of private information and pressure to trade are prohibited. Report violations privately to maintainers through the repository owner's contact channel. Maintainers may remove harmful content or restrict participation after reviewing context and allowing a response.

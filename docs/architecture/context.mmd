@@ -1,0 +1,21 @@
+%% Gold Desk context
+flowchart TD
+ A["XAUUSD + GC · OHLCV"] --> D["Five MCP tools"]
+ B["DXY · yields · GLD · official buying"] --> D
+ C["Wire + calendar"] --> D
+ D --> E["Orchestrator · snapshot v1"]
+ E --> F["News"]
+ E --> G["Red lines"]
+ E --> H["Quant"]
+ E --> I["Odds"]
+ E --> J["Price"]
+ F & G & H & I & J --> K["Portfolio manager"]
+ K --> L["Math + risk + execution checks"]
+ L --> M["Paper broker"]
+ M --> N["Settlement + learning"]
+ N -.-> K
+ E -.-> O["Audit trail"]
+ L -.-> O
+ style E fill:#124e66,color:#fff
+ style K fill:#573997,color:#fff
+ style M fill:#116754,color:#fff

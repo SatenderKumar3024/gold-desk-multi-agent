@@ -1,0 +1,8 @@
+# Which line is touched first. Horizon in five-minute bars, drift haircut in standard errors.
+first_touch: true
+horizon: 12
+paths: 1000
+drift_errors: 2.0
+# G0 cross-check, maximum change in futures minus spot, in USD/oz
+basis_jump: 2.0
+max_positions: 1

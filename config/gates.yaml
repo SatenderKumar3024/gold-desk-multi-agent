@@ -1,0 +1,6 @@
+# Minimum confidence, directional agreement and payoff requirements
+confidence: 0.55
+agreement: 0.70
+rr: 1.5
+min_atr: 1
+max_atr: 3

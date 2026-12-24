@@ -1,0 +1,6 @@
+# Intraday guardrails, expressed in minutes, USD/oz, ATR fraction, index % and basis points
+minutes: 30
+spread: 0.5
+volatility: 0.004
+usd_pct: 0.5
+real_bp: 10

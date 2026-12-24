@@ -1,0 +1,22 @@
+%% Gold Desk sequence
+sequenceDiagram
+ participant M as MCP
+ participant O as Controller
+ participant A as Analysts
+ participant P as Manager
+ participant G as Gates
+ O->>M: Fetch five tool results
+ M-->>O: Timestamped data
+ O->>G: G0 check
+ O->>A: Concurrent isolated views
+ A-->>O: Five typed reports
+ O->>G: G1 check
+ O->>P: Reports and prior accuracy
+ P-->>O: Decision memo
+ O->>G: G2 support, G3 recomputation, G4 limits
+ alt All checks pass
+ G->>G: G5 approval and paper execution
+ G-->>O: Fill and reflect
+ else First failure at any gate
+ G-->>O: Stop, alert, record HOLD
+ end
