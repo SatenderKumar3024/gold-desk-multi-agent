@@ -72,7 +72,7 @@ function draw(){
  $('extra').innerHTML='<svg viewBox="0 0 300 68" role="img" aria-label="Hourly gold closes from '+usd(v[0])+' to '+usd(v.at(-1))+'"><polyline stroke="#ffcf73" stroke-width="2" fill="none" points="'+v.map((x,k)=>[k*15,62-55*(x-low)/range].join(',')).join(' ')+'"/></svg>';
  }
  const [file,line,code]=src[i];$('code').textContent=code;$('code').scrollTop=0;
- $('link').textContent=file+' · line '+line+' ↗';$('link').href='https://github.com/SatenderKumar3024/gold-desk-multi-agent/blob/main/'+file+'#L'+line;
+ $('link').textContent=file+' · line '+line+' ↗';$('link').href='https://github.com/SatenderKumar3024/gold-desk-multi-agent/blob/22f4bd9972a910a3d614389d4d98eae310da6152/'+file+'#L'+line;
  $('seek').max=last;$('seek').value=i;$('prev').disabled=!i;$('next').disabled=i===last;
  if(i===last)playing=false;
  document.body.classList.toggle('paused',!playing);

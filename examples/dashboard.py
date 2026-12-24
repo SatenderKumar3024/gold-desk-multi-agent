@@ -1,16 +1,18 @@
-"""Build a standalone replay viewer from a verified synthetic audit log."""
+"""Build the standalone dashboard from a sealed replay, the study and the drills."""
 
 import json
 from pathlib import Path
 from src.data import config
-from src.observability.audit import Audit, verify
+from src.drills import exercise
+from src.observability.audit import Audit
+from src.observability.reconcile import reconcile
 from src.backtest import replay
 
 
 def build():
     with Audit() as log:
         _, stats = replay(config(), log, 49)
-    verify(log.path, log.head)
+    reconcile(log.path, log.head)
     frames = []
     for line in log.path.read_text().splitlines():
         row = json.loads(line)
@@ -30,14 +32,18 @@ def build():
             frames[-1]["gates"].append(v)
         elif k == "snapshot":
             frames[-1]["prices"] = [b["close"] for b in v["prices"]["spot"]]
-        elif k in ("memo", "decision", "settlement"):
+        elif k in ("memo", "decision", "first_touch"):
             frames[-1][k] = v
-    data = json.dumps(dict(frames=frames, stats=stats), separators=(",", ":")).replace(
-        "<", "\\u003c"
-    )
-    Path("examples/desk.html").write_text(
-        Path("examples/viewer.template").read_text().replace("REPLAY_DATA", data)
-    )
+        elif k == "settlement":
+            frames[v["at"] - config().index][k] = v
+    study = json.loads(Path("docs/research/results.json").read_text())
+    data = json.dumps(
+        dict(frames=frames, stats=stats, study=study, drills=exercise()),
+        separators=(",", ":"),
+    ).replace("<", "\\u003c")
+    page = Path("examples/viewer.template").read_text().replace("REPLAY_DATA", data)
+    for target in ("examples/desk.html", "docs/desk.html"):
+        Path(target).write_text(page)
 
 
 if __name__ == "__main__":

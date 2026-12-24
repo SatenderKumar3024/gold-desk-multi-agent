@@ -7,20 +7,25 @@
 header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}h1,h2,p{margin:0}h1{font-size:36px;letter-spacing:-1px}h2{font-size:17px;margin-bottom:12px}small,label{font-size:12px;letter-spacing:1.4px;color:#acc3db;text-transform:uppercase}strong{font-size:24px}button,section,nav{border-radius:12px;background:#112236;border:1px solid #28405a;padding:20px}button{color:white;padding:8px 15px;cursor:pointer}button:hover{background:#28405a}nav{margin:18px 0;padding:12px}input{flex:1;accent-color:#ffcc70;min-width:85px}
 main{display:grid;grid-template-columns:1.5fr 1fr;gap:16px}section{min-width:0}#metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}b,.gold{color:#ffd079}.pass{color:#65e3c0}.fail{color:#ffad94}.muted{color:#a0b4ce}svg{width:100%;display:block}article,details{padding:10px 0;border-top:1px solid #294157}summary{cursor:pointer}code{font-size:14px}pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#bcd4ee;font-size:13px}footer{margin:16px 0;color:#a0b4ce}
 @media(max-width:760px){main{grid-template-columns:1fr}#metrics{grid-template-columns:1fr 1fr}strong{font-size:20px}section{padding:14px}nav{gap:6px}header{gap:4px}button{padding:6px}}
+.tabs{justify-content:flex-start;margin:18px 0 0;padding:0;border:0;background:none}.tabs button[aria-selected=true]{background:#ffd079;color:#091522;border-color:#ffd079;font-weight:700}[hidden]{display:none!important}
+.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;margin-top:12px}th,td{text-align:left;padding:9px 12px;border-top:1px solid #294157;vertical-align:top}th{color:#acc3db;font-size:13px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}.lead{font-size:18px;max-width:760px;margin:6px 0 14px}.key span{display:inline-flex;align-items:center;gap:7px;margin-right:20px}.key i{width:12px;height:12px;border-radius:50%;display:inline-block}:focus-visible{outline:3px solid #ffd079;outline-offset:2px}
 </style>
 <header><div><small class="gold">XAUUSD • 05 MIN • 07 JAN 2026</small><h1>Gold Desk</h1></div><div><small>Offline replay &nbsp; / &nbsp; Synthetic data</small><p id="stats"></p></div></header>
-<nav><button id="prev">← Prev</button><input type="range" id="bar" min="0" value="0" aria-label="Decision number"><button id="next">Next →</button><b id="time"></b></nav>
+<div class="row tabs" role="tablist"><button role="tab" data-tab="replay">Replay</button><button role="tab" data-tab="study">Is the edge real?</button><button role="tab" data-tab="drills">Attack drills</button></div>
+<div id="replay" role="tabpanel"><nav><button id="prev">← Prev</button><input type="range" id="bar" min="0" value="0" aria-label="Decision number"><button id="next">Next →</button><b id="time"></b></nav>
 <div id="metrics"></div>
 <main><section><div class="row"><h2>Gold spot · USD / oz</h2><small>31 closed bars</small></div><div id="chart"></div><div class="row" id="levels"></div></section>
 <section><h2>Order controls</h2><div id="checks"></div></section>
 <section><h2>Analyst reports</h2><div id="team"></div></section>
-<section><h2>Manager draft</h2><div id="draft"></div><h2 style="margin-top:18px">Next bar outcome</h2><div id="result"></div></section></main>
-<footer>Illustrative research only. Scenario EV assumes full bracket payoffs. It does not estimate the realized one-bar return. Expand reports for the model inputs and limits.</footer>
+<section><h2>Manager draft</h2><div id="draft"></div><h2 style="margin-top:18px">What happened next</h2><div id="result"></div></section></main></div>
+<div id="study" role="tabpanel" hidden><section style="margin-top:18px"><h2 id="studyTitle"></h2><p class="lead" id="studyLead"></p><p class="key"><span><i style="background:#ffd079"></i>Promised by the memo</span><span><i style="background:#65e3c0"></i>Actually earned, with 95% range</span></p><div class="wrap" id="studyChart"></div><div class="wrap" id="studyTable"></div></section></div>
+<div id="drills" role="tabpanel" hidden><section style="margin-top:18px"><h2>What happens when someone attacks the desk?</h2><p class="lead" id="drillLead"></p><div class="wrap" id="drillTable"></div></section></div>
+<footer>Illustrative research only. The memo EV assumes full bracket payoffs and is too optimistic. Gate 3 replaces it with first-touch odds. This replay uses a tape with a built-in trend, so its wins prove nothing. See “Is the edge real?”</footer>
 <script>
-const {frames,stats}=REPLAY_DATA;
+const {frames,stats,study,drills}=REPLAY_DATA;
 const el=id=>document.getElementById(id),bar=el('bar'),fmt=x=>x==null?'—':x.toFixed(2);
 bar.max=frames.length-1;
-el('stats').textContent=stats.bars+' decisions  ·  '+stats.trades+' fills  ·  '+(stats.bars-stats.trades)+' holds';
+el('stats').textContent=stats.bars+' decisions  ·  '+stats.trades+' trades';
 function render(){
  const i=+bar.value, f=frames[i],m=f.memo,ps=f.prices;
  el('time').textContent=f.time+' UTC   ·   '+(i+1)+' / '+frames.length;
@@ -33,8 +38,23 @@ function render(){
  el('team').replaceChildren();
  f.reports.forEach(r=>{const d=document.createElement('details'),s=document.createElement('summary'),p=document.createElement('pre');s.textContent=r.role.replaceAll('_',' ')+'   ·   '+r.vote+'   ·   '+Math.round(r.confidence*100)+'% confidence';p.textContent=JSON.stringify(r,null,2);d.append(s,p);el('team').append(d)});
  el('draft').textContent=m?m.action+' • '+fmt(m.agreement*100)+'% support':'No draft. Reports blocked.';
- if(m){for(const [k,v] of [['Scenario EV / oz',m.ev],['Reward / risk',m.rr],['VaR 95% · USD',m.var95],['Capped Kelly %',m.kelly*100]])el('draft').insertAdjacentHTML('beforeend','<article class="row">'+k+'<b>'+fmt(v)+'</b></article>');const d=document.createElement('details'),s=document.createElement('summary'),p=document.createElement('pre');s.textContent='Read rationale';p.textContent=m.rationale;d.append(s,p);el('draft').append(d)}
- el('result').textContent=f.settlement?f.settlement.reason+' at '+fmt(f.settlement.exit)+' • net USD '+fmt(f.settlement.pnl):'No paper fill';
+ if(m){for(const [k,v] of [['Memo EV / oz',m.ev],...(f.first_touch?[['First-touch EV / oz',f.first_touch.ev],['Target first %',f.first_touch.target*100],['Stop first %',f.first_touch.stop*100]]:[]),['Reward / risk',m.rr],['VaR 95% · USD',m.var95],['Capped Kelly %',m.kelly*100]])el('draft').insertAdjacentHTML('beforeend','<article class="row">'+k+'<b>'+fmt(v)+'</b></article>');const d=document.createElement('details'),s=document.createElement('summary'),p=document.createElement('pre');s.textContent='Read rationale';p.textContent=m.rationale;d.append(s,p);el('draft').append(d)}
+ el('result').textContent=f.settlement?f.settlement.reason[0].toUpperCase()+f.settlement.reason.slice(1)+' after '+f.settlement.bars+(f.settlement.bars===1?' bar at ':' bars at ')+fmt(f.settlement.exit)+' • net USD '+fmt(f.settlement.pnl):'No paper fill';
 }
 bar.oninput=render;el('prev').onclick=()=>{bar.stepDown();render()};el('next').onclick=()=>{bar.stepUp();render()};render();
+const td=(v,n)=>{const c=document.createElement('td');c.textContent=v;if(n)c.className='n';return c},usd=v=>v==null?'—':(v<0?'−$':'$')+Math.abs(v).toFixed(2);
+function table(id,heads,rows){const t=document.createElement('table'),h=t.insertRow();heads.forEach(([x,n])=>{const c=document.createElement('th');c.textContent=x;c.scope='col';if(n)c.className='n';h.append(c)});rows.forEach(r=>t.insertRow().append(...r));el(id).append(t)}
+const NAMES={null:'No trend',fat_tails:'No trend, violent bars',revert:'Moves get undone',choppy:'Short trends',trend:'Long trends'},off=study.results.filter(r=>!r.gate&&r.trades),none=off.find(r=>r.market==='null');
+el('studyTitle').textContent='The memo promises profit even when there is no trend';
+el('studyLead').textContent='With no trend to find, the memo promised '+usd(none.promised)+' per ounce. Its trades earned '+usd(none.earned)+', against a cost of '+usd(study.cost_per_oz)+'. The first-touch check now blocks most of those trades.';
+const xs=off.flatMap(r=>[r.promised,...r.earned_range]),lo=Math.floor(Math.min(...xs)),hi=Math.ceil(Math.max(...xs)),X=v=>210+(v-lo)*460/(hi-lo),Hh=off.length*46+46;
+let g='<svg viewBox="0 0 700 '+Hh+'" style="min-width:560px" role="img" aria-label="Promised against earned dollars per ounce in five artificial markets">';
+for(let v=lo;v<=hi;v++)g+='<path d="M'+X(v)+' 10V'+(Hh-30)+'" stroke="'+(v?'#28405a':'#a0b4ce')+'"/><text x="'+X(v)+'" y="'+(Hh-10)+'" fill="#acc3db" font-size="13" text-anchor="middle">'+usd(v).replace('.00','')+'</text>';
+off.forEach((r,j)=>{const y=32+j*46;g+='<text x="196" y="'+(y+5)+'" fill="#eef5fb" font-size="14" text-anchor="end">'+NAMES[r.market]+'</text><path d="M'+X(r.earned_range[0])+' '+y+'H'+X(r.earned_range[1])+'" stroke="#65e3c0" stroke-width="3"/><circle cx="'+X(r.promised)+'" cy="'+y+'" r="7" fill="#ffd079"/><circle cx="'+X(r.earned)+'" cy="'+y+'" r="7" fill="#65e3c0"/>'});
+el('studyChart').innerHTML=g+'</svg>';
+table('studyTable',[['Market'],['First-touch check'],['Trades',1],['Promised',1],['First-touch forecast',1],['Earned',1],['95% range',1],['Coin flip',1]],study.results.map(r=>[td(NAMES[r.market]),td(r.gate?'On':'Off'),td(r.trades,1),td(usd(r.promised),1),td(usd(r.expected),1),td(usd(r.earned),1),td(r.trades?usd(r.earned_range[0])+' to '+usd(r.earned_range[1]):'—',1),td(usd(r.coin_flip),1)]));
+el('drillLead').textContent=drills.filter(d=>d.target!=='Known gap'&&d.as_designed).length+' of '+drills.filter(d=>d.target!=='Known gap').length+' attacks were stopped or had no effect. One known gap remains and is listed last.';
+table('drillTable',[['Target'],['Attack'],['Stopped by'],['Reason']],drills.map(d=>{const c=td(d.target==='Known gap'?'Not stopped':d.stopped_by);c.className=d.target==='Known gap'?'fail':'pass';return [td(d.target),td(d.attack),c,td(d.detail)]}));
+const tabs=[...document.querySelectorAll('[data-tab]')];function show(n){tabs.forEach(t=>{const on=t.dataset.tab===n;t.setAttribute('aria-selected',on);el(t.dataset.tab).hidden=!on})}
+tabs.forEach(t=>t.onclick=()=>{show(t.dataset.tab);history.replaceState(null,'','#'+t.dataset.tab)});show(tabs.some(t=>t.dataset.tab===location.hash.slice(1))?location.hash.slice(1):'replay');
 </script></html>
